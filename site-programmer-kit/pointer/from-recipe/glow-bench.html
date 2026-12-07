@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Свечение: замер</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0d0f14; color: #eee; font: 20px/1.5 system-ui, sans-serif; }
+  .sec { position: relative; height: 100vh; overflow: hidden; background: #151822; display: grid; place-items: center; }
+  .glow { position: absolute; left: 0; top: 0; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%;
+          background: radial-gradient(closest-side, rgba(255,190,90,.45), rgba(255,190,90,0));
+          pointer-events: none; will-change: transform; }
+</style>
+</head>
+<body>
+  <section class="sec" id="sec"><p>Свечение за курсором</p></section>
+<script>
+  // mode=bg: radial-gradient на фоне секции (как в старом рецепте); mode=transform: div двигается transform; mode=nowc: то же без will-change
+  const mode = new URLSearchParams(location.search).get('mode') || 'transform';
+  const sec = document.getElementById('sec');
+  let x = 0, y = 0, raf = 0, glow = null;
+  if (mode === 'transform' || mode === 'nowc') { glow = document.createElement('div'); glow.className = 'glow'; sec.prepend(glow); }
+  if (mode === 'nowc') glow.style.willChange = 'auto';   // тот же div без will-change
+  sec.addEventListener('pointermove', e => {
+    const b = sec.getBoundingClientRect(); x = e.clientX - b.left; y = e.clientY - b.top;
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      if (glow) glow.style.transform = `translate(${x}px, ${y}px)`;
+      else sec.style.background = `radial-gradient(260px circle at ${x}px ${y}px, rgba(255,190,90,.45), rgba(255,190,90,0)), #151822`;
+    });
+  });
+</script>
+</body>
+</html>

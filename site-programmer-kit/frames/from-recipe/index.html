@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кадры по скроллу</title>
+<style>
+  :root { --bg: #0b0b0c; --fg: #f2f2f2; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font: 18px/1.5 system-ui, sans-serif; }
+  .block { min-height: 100vh; padding: 10vh 8vw; box-sizing: border-box; }
+  .scrub { height: 400vh; position: relative; }
+  .stage { position: sticky; top: 0; height: 100lvh; overflow: hidden; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .25s; }
+  .texts { position: absolute; left: 0; right: 0; top: 0; height: 100svh; display: flex; flex-direction: column;
+           justify-content: center; align-items: center; gap: .3em; pointer-events: none; }
+  .texts span { font-size: clamp(26px, 6vw, 64px); font-weight: 700; opacity: 0; text-shadow: 0 2px 16px rgba(0,0,0,.6); }
+  #mid { position: absolute; top: 50%; }
+</style>
+</head>
+<body>
+<div class="block" id="above" hidden><h1>Контент над секцией</h1></div>
+<section class="scrub" id="scrub">
+  <a id="mid"></a>
+  <div class="stage">
+    <canvas id="seq"></canvas>
+    <video id="loop" muted playsinline loop></video>
+    <div class="texts">
+      <span data-r="0.05 0.35">Первая строка</span>
+      <span data-r="0.10 0.40">Вторая строка</span>
+      <span data-r="0.45 0.70">Середина</span>
+      <span data-r="0.75 1.01">Финал</span>
+      <span data-r="0.80 1.01">И подпись</span>
+    </div>
+  </div>
+</section>
+<div class="block" id="below"><h2>Контент под секцией</h2><p>Обычный текст после анимации.</p></div>
+<script>
+  // ?above=1 adds a screen of content above the section (progress must stay relative to the section)
+  if (new URLSearchParams(location.search).has('above')) document.getElementById('above').hidden = false;
+</script>
+<script type="module" src="scrub.js"></script>
+</body>
+</html>

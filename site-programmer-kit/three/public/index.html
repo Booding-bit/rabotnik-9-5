@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D-модель на Three.js</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<section class="hero">
+  <div>
+    <h1>Круассан, который хочется повернуть</h1>
+    <p>Модель вращается сама, наклоняется к курсору и поворачивается при прокрутке.</p>
+  </div>
+  <div class="model3d" data-model="models/model.glb">
+    <img src="poster.webp" width="1024" height="1024" alt="Круассан крупным планом" fetchpriority="high">
+  </div>
+</section>
+<section class="more">
+  <h2>Ниже первого экрана</h2>
+  <p>Здесь 3D уже не рисуется: цикл рендера остановлен, пока модель вне экрана.</p>
+</section>
+</body>
+</html>

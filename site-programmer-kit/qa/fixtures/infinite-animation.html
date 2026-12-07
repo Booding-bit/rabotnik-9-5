@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дефект: анимация без reduced motion</title>
+<meta name="description" content="Фикстура для проверки qa-shots: Дефект: анимация без reduced motion.">
+<meta property="og:title" content="Дефект: анимация без reduced motion">
+<meta property="og:image" content="http://127.0.0.1:8641/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<style>
+.blob { width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #8fb3ff, #0b57d0); animation: drift 3s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translateY(0) scale(1); } to { transform: translateY(40px) scale(1.15); } }
+</style>
+</head>
+<body>
+<main id="main">
+<h1>Бесконечная анимация</h1>
+<p>Обычный абзац текста, чтобы страница выглядела как настоящая. Здесь нет ничего лишнего, кроме одного намеренного дефекта.</p>
+<div class="blob" aria-hidden="true"></div>
+</main>
+</body>
+</html>

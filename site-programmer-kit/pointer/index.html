@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проявление под курсором</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #0b0d12; color: #f4f1ea; }
+
+  /* 1. Проявление под курсором */
+  .hero { position: relative; height: 100vh; overflow: hidden; }
+  .layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .layer--after { visibility: hidden; }  /* «после» показываем, когда «до» загрузилось: иначе мелькнёт */
+  .layer--before {                       /* верхний слой «до»; дыра в маске показывает нижний «после» */
+    --x: 50%; --y: 50%; --r: 0px;
+    -webkit-mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), transparent 60%, #000 100%);
+    mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), transparent 60%, #000 100%);
+  }
+  .hero__text { position: absolute; left: 64px; bottom: 64px; max-width: 520px; }  /* текст вне маски */
+  h1 { font-size: 56px; line-height: 1.05; margin: 0 0 16px; }
+  @media (max-width: 600px) { .hero__text { left: 20px; right: 20px; bottom: 32px; } h1 { font-size: 38px; } }
+
+  /* 6. Кнопка с перекатом: окно в одну строку, копия под ним */
+  .roll { display: inline-block; padding: 16px 30px; border-radius: 999px; background: #f4f1ea; color: #111;
+          text-decoration: none; font-weight: 600; }
+  .roll__in { display: block; height: 1.2em; line-height: 1.2; overflow: hidden; }
+  .roll__in > span { display: block; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+  .roll__in > [aria-hidden] { -webkit-user-select: none; user-select: none; }  /* копия не копируется второй раз */
+  @media (hover: hover) { .roll:hover .roll__in > span { transform: translateY(-100%); } }  /* на телефоне не залипнет */
+  .roll:focus-visible .roll__in > span { transform: translateY(-100%); }
+  .roll:focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; }
+
+  /* Живой фон: двигается только transform */
+  .live { position: relative; height: 100vh; overflow: hidden; background: #0b0d12; }
+  .live__bg { position: absolute; inset: 0; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(30px); animation: drift 9s ease-in-out infinite alternate; }
+  .b1 { width: 520px; height: 520px; left: 8%; top: 10%; background: #ff7a3d; }
+  .b2 { width: 460px; height: 460px; left: 48%; top: 30%; background: #ffe9a8; animation-duration: 7s; }
+  .b3 { width: 380px; height: 380px; left: 30%; top: 50%; background: #e2457a; animation-duration: 11s; }
+  @keyframes drift { to { transform: translate(180px, -120px) scale(1.15); } }
+  .live__dots { position: absolute; inset: 0; background: radial-gradient(rgba(255, 255, 255, .35) 1.5px, transparent 2px) 0 0 / 22px 22px; }
+
+  /* Свечение: отдельный слой, двигается transform — фон не перерисовывается */
+  .glow { position: absolute; left: 0; top: 0; width: 640px; height: 640px; margin: -320px 0 0 -320px; border-radius: 50%;
+          background: radial-gradient(closest-side, rgba(255, 170, 90, .35), transparent); pointer-events: none;
+          will-change: transform; opacity: 0; transition: opacity .3s; }
+  @media (hover: hover) { .live:hover .glow { opacity: 1; } }
+
+  /* Плашка: тёмная подложка + размытие; префиксное свойство — для старых Safari */
+  .glass { position: absolute; left: 50%; top: 50%; width: min(560px, calc(100% - 40px)); transform: translate(-50%, -50%);
+           padding: 32px 36px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, .14); color: #fff;
+           background: rgba(0, 0, 0, .55);  /* белый текст ≥ 4.5:1 даже на белом */
+           -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); }
+  .glass h2 { margin: 0 0 8px; font-size: 32px; }
+  .glass p { margin: 0; font-size: 18px; }
+  .form { height: 100vh; padding: 64px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blob { animation: none; }
+    .roll__in > span, .glow { transition: none; }
+  }
+</style>
+</head>
+<body>
+<section class="hero">
+  <img class="layer layer--after" src="img/after.webp" alt="">
+  <img class="layer layer--before" src="img/before.webp" alt="Камень, под курсором распускаются цветы">
+  <div class="hero__text">
+    <h1>Цветы на камне</h1>
+    <a class="roll" href="#form"><span class="roll__in"><span>Записаться</span><span aria-hidden="true">Записаться</span></span></a>
+  </div>
+</section>
+
+<section class="live" id="live">
+  <div class="live__bg"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+  <div class="live__dots"></div>
+  <div class="glow"></div>
+  <div class="glass"><h2>Плашка поверх живого фона</h2><p>Тёмная подложка и размытие — текст читается на любом кадре.</p></div>
+</section>
+
+<section class="form" id="form"><h2>Заявка</h2></section>
+
+<script>
+  // 1. Проявление под курсором
+  const hero = document.querySelector('.hero');
+  const topLayer = hero.querySelector('.layer--before');
+  const R = 170;                                                      // радиус круга, px
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const touch = matchMedia('(hover: none)').matches;                  // телефон/планшет без мыши
+  topLayer.decode().then(() => { hero.querySelector('.layer--after').style.visibility = 'visible'; }, () => {});
+  let x = 0, y = 0, r = 0, tx = 0, ty = 0, tr = 0, cx = 0, cy = 0, raf = 0;
+
+  const draw = () => {
+    topLayer.style.setProperty('--x', x + 'px');
+    topLayer.style.setProperty('--y', y + 'px');
+    topLayer.style.setProperty('--r', r + 'px');
+  };
+  // цель — курсор в координатах слоя: верно при скролле и где угодно на странице
+  const aim = () => { const b = topLayer.getBoundingClientRect(); tx = cx - b.left; ty = cy - b.top; };
+  function tick() {
+    aim();
+    x += (tx - x) * .15; y += (ty - y) * .15; r += (tr - r) * .15;
+    const done = Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(tr - r) < .5;
+    if (done) { x = tx; y = ty; r = tr; }
+    draw();
+    raf = done ? 0 : requestAnimationFrame(tick);                     // сошлось — цикл стоп, в покое 0 кадров
+  }
+  const kick = () => {
+    if (reduce) { aim(); x = tx; y = ty; r = tr; draw(); }            // без плавности: сразу в точку
+    else if (!raf) raf = requestAnimationFrame(tick);
+  };
+
+  if (!touch) {
+    // ПК: радиус и позиция — только из движения мыши; на уходе круг сжимается
+    hero.addEventListener('pointerenter', e => { cx = e.clientX; cy = e.clientY; aim(); x = tx; y = ty; }); // вход: круг сразу под курсором, без полёта
+    hero.addEventListener('pointermove', e => { cx = e.clientX; cy = e.clientY; tr = R; kick(); });
+    hero.addEventListener('pointerleave', () => { tr = 0; kick(); });
+    addEventListener('scroll', () => { if (tr) kick(); }, { passive: true });   // колесо без движения мыши
+    addEventListener('resize', () => { if (tr) kick(); });                      // слой мог сдвинуться под курсором
+  } else if (!reduce) {
+    // телефон: круг сам ходит по сцене; вне экрана — пауза
+    let walk = 0;
+    const step = t => {
+      const b = topLayer.getBoundingClientRect();
+      x = b.width * (.5 + .3 * Math.sin(t / 1900)); y = b.height * (.45 + .25 * Math.sin(t / 1300)); r = R * .8;
+      draw();
+      walk = requestAnimationFrame(step);
+    };
+    new IntersectionObserver(([en]) => {
+      if (en.isIntersecting) { if (!walk) walk = requestAnimationFrame(step); }
+      else { cancelAnimationFrame(walk); walk = 0; }
+    }).observe(hero);
+  } else {
+    // телефон + reduce: без движения, проявление по тапу
+    hero.addEventListener('pointerdown', e => { cx = e.clientX; cy = e.clientY; tr = R; kick(); });
+  }
+
+  // 6. Свечение за курсором: двигаем transform в rAF, один раз за кадр
+  const live = document.querySelector('.live');
+  const glow = live.querySelector('.glow');
+  let gx = 0, gy = 0, graf = 0;
+  if (!touch) live.addEventListener('pointermove', e => {
+    const b = live.getBoundingClientRect();
+    gx = e.clientX - b.left; gy = e.clientY - b.top;
+    graf ||= requestAnimationFrame(() => { glow.style.transform = `translate3d(${gx}px, ${gy}px, 0)`; graf = 0; });
+  });
+</script>
+</body>
+</html>

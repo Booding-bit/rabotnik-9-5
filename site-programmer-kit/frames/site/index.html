@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кадры по скроллу</title>
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  :root { --bg: #0b0d12; --fg: #f4f4f6; }
+  body { background: var(--bg); color: var(--fg); font: 18px/1.5 system-ui, sans-serif; }
+  /* длина прокрутки: 4 экрана */
+  .seq { position: relative; height: 400vh; }
+  /* сцена: lvh — без щели снизу, когда адресная строка телефона прячется */
+  .stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
+  .stage canvas, .stage video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .stage video { object-fit: cover; transition: opacity .25s; }
+  .stage video.off { opacity: 0; }
+  /* тексты — в видимой зоне (svh: адресная строка показана) */
+  .texts { position: absolute; left: 0; right: 0; top: 0; height: 100svh; pointer-events: none; }
+  .texts div { position: absolute; left: 6vw; right: 6vw; bottom: 12svh; }
+  .texts span { display: block; font-size: clamp(26px, 4.6vw, 56px); font-weight: 700; line-height: 1.12;
+    opacity: 0; text-shadow: 0 2px 18px rgb(0 0 0 / .6); }
+  .after { padding: 20vh 6vw; min-height: 100vh; }
+</style>
+</head>
+<body>
+<section class="seq">
+  <div class="stage">
+    <canvas aria-hidden="true"></canvas>
+    <video muted playsinline loop preload="auto" aria-hidden="true"></video>
+    <div class="texts">
+      <div><span data-range=".06 .30">Первая строка</span><span data-range=".10 .30">вторая — лесенкой</span></div>
+      <div><span data-range=".38 .62">Середина истории</span></div>
+      <div><span data-range=".70 .96">Финал</span><span data-range=".74 .96">и призыв</span></div>
+    </div>
+  </div>
+</section>
+<section class="after"><h2>Дальше обычная страница</h2></section>
+<script>
+const N = 144;                                                   // кадров в наборе
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// вытянутый вверх экран (телефон стоя) — вертикальный набор; квадратное и широкое окно — полный кадр
+const tall = matchMedia('(max-aspect-ratio: 3/4)');
+
+const seq = document.querySelector('.seq'), stage = seq.querySelector('.stage');
+const canvas = stage.querySelector('canvas'), ctx = canvas.getContext('2d');
+const texts = [...stage.querySelectorAll('[data-range]')].map(el => {
+  const [a, b] = el.dataset.range.split(' ').map(Number); return { el, a, b, o: -1 };
+});
+const sets = {};                                                 // у каждого набора свои Image и своя очередь
+let set = null, imgs = [], want = 0, shown = -1, last = null, raf = 0, draws = 0; // imgs — кадры текущего набора
+
+// Загрузка очередью по 6: сначала каждый 4-й кадр, потом остальные. Каждый URL — один раз.
+const order = [];
+for (let i = 0; i < N; i += 4) order.push(i);
+for (let i = 0; i < N; i++) if (i % 4) order.push(i);
+function pump() {
+  const s = set;
+  while (s.busy < 6 && s.next < order.length) {
+    const i = order[s.next++], im = new Image();
+    s.busy++;
+    im.onload = () => {
+      s.busy--; s.imgs[i] = im; s.loaded++;
+      if (s !== set) return;                       // набор уже сменили: его очередь стоит до возврата
+      canvas.dataset.loaded = s.loaded;
+      // пришёл кадр ближе к нужному, чем показанный, — перерисовать
+      if (shown < 0 || Math.abs(i - want) < Math.abs(shown - want)) schedule();
+      pump();
+    };
+    im.onerror = () => { s.busy--; if (s === set) pump(); };
+    im.src = `${s.dir}/${String(i).padStart(4, '0')}.webp`;    // нумерация с 0000
+  }
+}
+// Смена набора (поворот экрана): до первого кадра нового набора на canvas остаётся прежний кадр.
+function useSet() {
+  const dir = tall.matches ? 'frames-m' : 'frames';
+  if (set && set.dir === dir) return;
+  set = sets[dir] || (sets[dir] = { dir, imgs: new Array(N), next: 0, busy: 0, loaded: 0 });
+  imgs = set.imgs; canvas.dataset.set = dir; canvas.dataset.loaded = set.loaded;
+  shown = -1;
+  pump(); schedule();
+}
+tall.addEventListener('change', useSet);
+
+// ближайший уже загруженный кадр
+function nearest(i) {
+  const a = set.imgs;
+  for (let d = 0; d < N; d++) {
+    if (a[i - d]) return i - d;
+    if (a[i + d]) return i + d;
+  }
+  return -1;
+}
+
+// рисуем как object-fit: cover
+function paint(im) {
+  const cw = canvas.width, ch = canvas.height;
+  const s = Math.max(cw / im.naturalWidth, ch / im.naturalHeight);
+  const w = im.naturalWidth * s, h = im.naturalHeight * s;
+  ctx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h);
+}
+function draw(i) {
+  last = set.imgs[i]; paint(last);
+  if (!draws) performance.mark('first-frame');
+  shown = i;
+  canvas.dataset.frame = i; canvas.dataset.draws = ++draws;
+  if (scrollY > 0) leaveHero();
+}
+
+// прогресс 0..1 по высоте секции (без innerHeight — он прыгает с адресной строкой)
+function progress() {
+  const r = seq.getBoundingClientRect();
+  return Math.min(1, Math.max(0, -r.top / (r.height - stage.offsetHeight)));
+}
+
+function render() {
+  raf = 0;
+  const p = progress();
+  want = Math.round(p * (N - 1));
+  canvas.dataset.want = want;
+  const i = nearest(want);
+  if (i >= 0 && i !== shown) draw(i);           // рисуем только при смене кадра
+  for (const t of texts) {                       // тексты: прозрачность от прогресса, назад — само
+    const o = Math.min(1, Math.max(0, Math.min((p - t.a) / 0.04, (t.b - p) / 0.04)));
+    if (o === t.o) continue;
+    t.o = o; t.el.style.opacity = o;
+    if (!reduce) t.el.style.transform = `translateY(${(1 - o) * 24}px)`;
+  }
+}
+function schedule() { if (!raf) raf = requestAnimationFrame(render); }
+
+// размер canvas = CSS-размер x DPR (не больше 2); после смены размера — сразу перерисовать
+function fit() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+  if (w === canvas.width && h === canvas.height) return;
+  canvas.width = w; canvas.height = h;           // это очищает canvas
+  if (last) paint(last);                         // сразу вернуть картинку (в том числе при смене набора)
+  schedule();
+}
+new ResizeObserver(fit).observe(canvas);
+addEventListener('resize', fit);                 // смена DPR (масштаб страницы)
+addEventListener('scroll', () => { if (shown >= 0) leaveHero(); schedule(); }, { passive: true });
+useSet(); fit(); schedule();
+
+// Петля первого экрана: играет до первого скролла; под ней уже нарисован кадр 0.
+// reduced-motion: петлю не запускаем вовсе, сразу кадр 0; скраб остаётся — он идёт только от скролла.
+let hero = stage.querySelector('video');
+if (reduce) { hero.remove(); hero = null; }
+else { hero.src = 'hero.mp4'; hero.play().catch(leaveHero); }
+function leaveHero() {
+  if (!hero) return;
+  const v = hero; hero = null;
+  v.pause(); v.classList.add('off');             // плавно 0.25 с открываем canvas
+  setTimeout(() => v.remove(), 300);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дефект: нет видимого фокуса</title>
+<meta name="description" content="Фикстура для проверки qa-shots: Дефект: нет видимого фокуса.">
+<meta property="og:title" content="Дефект: нет видимого фокуса">
+<meta property="og:image" content="http://127.0.0.1:8641/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<style>
+a:focus, a:focus-visible, button:focus, button:focus-visible { outline: none; }
+.menu { display: flex; gap: 8px; margin-bottom: 16px; } .menu a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; }
+</style>
+</head>
+<body>
+<main id="main">
+<h1>Нет видимого фокуса</h1>
+<nav class="menu" aria-label="Меню"><a href="#a">Услуги</a><a href="#b">Цены</a><a href="#c">Контакты</a></nav>
+<p>Обычный абзац текста, чтобы страница выглядела как настоящая. Здесь нет ничего лишнего, кроме одного намеренного дефекта.</p>
+<button type="button">Оставить заявку</button>
+</main>
+</body>
+</html>

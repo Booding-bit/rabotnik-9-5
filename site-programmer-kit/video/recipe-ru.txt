@@ -1,0 +1,8 @@
+## 5. Петля без шва
+- Вперёд + назад без двойного кадра на стыках (N кадров → 2N−2): `ffmpeg -i in.mp4 -filter_complex "[0:v]scale='trunc(min(iw,1920)/2)*2':-2,split[a][b];[b]trim=start_frame=1,reverse,trim=start_frame=1,setpts=PTS-STARTPTS[r];[a][r]concat" -an -fps_mode vfr -enc_time_base demux -c:v libx264 -pix_fmt yuv420p -movflags +faststart loop.mp4`. scale: ширина ≤1920, чётная; vfr и demux: не терять кадры с телефона.
+- reverse держит кадры в ОЗУ (10 с 1080p ≈ 1,4 ГБ): длиннее — `-t 8` перед `-i`.
+- Без разворота, где последний кадр = первому: вместо графа `-vf "scale='trunc(min(iw,1920)/2)*2':-2,trim=end_frame=N-1"`.
+- AV1 и постер: `ffmpeg -i loop.mp4 -enc_time_base demux -c:v libsvtav1 -crf 35 -preset 6 loop.webm`, `ffmpeg -i loop.mp4 -frames:v 1 poster.webp`.
+- `<video muted loop playsinline preload="none" poster="poster.webp">` без `autoplay` (с ним качается и при reduced motion); первым `<source src="loop.webm" type='video/webm; codecs="av01.0.08M.08"'>`, MP4 последним. `muted` и `playsinline` обязательны для iOS.
+- JS: IntersectionObserver — вне экрана `pause()`, на экране `play()`, если нет `prefers-reduced-motion: reduce`. Кнопка «Пауза/Смотреть» (движение >5 с) главнее: после «Пауза» само не играет. `NotAllowedError` из `play()` (бывает в энергосбережении iOS) → «Смотреть»; постер должен выглядеть готовым кадром.
+ОБЩЕЕ: - Кадры и картинки — WebP или AVIF; ниже первого экрана — `loading="lazy"`, видео там — `preload="none"` и `play()` при появлении; у видео — `poster` из первого кадра.

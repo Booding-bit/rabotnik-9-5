@@ -1,0 +1,13 @@
+{
+  "name": "qa-shots",
+  "private": true,
+  "description": "Проверка сайта перед «готово» на 375/768/1024/1440: прокрутка вбок, консоль, axe, фокус, цели касания, картинки, CLS, reduced motion, мета-теги",
+  "scripts": {
+    "qa": "node qa-shots.cjs",
+    "selftest": "node test-fixtures.cjs && node test-hard.cjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.63.0"
+  }
+}

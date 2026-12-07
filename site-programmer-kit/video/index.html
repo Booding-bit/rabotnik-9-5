@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Петля без шва</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg: #0d0d0f; --fg: #f4f4f5; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
+  .hero { position: relative; height: 100svh; min-height: 420px; display: grid; place-items: center; overflow: hidden; }
+  /* видео фоном на весь экран; пока не играет — виден постер (первый кадр петли) */
+  .hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero h1 { position: relative; margin: 0; padding: 0 16px; font-size: clamp(32px, 6vw, 72px); text-align: center; text-shadow: 0 2px 24px #000c; }
+  .clip { position: relative; margin: 0; }
+  .clip video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #222; }
+  /* кнопка пауза/смотреть: автодвижение дольше 5 с должно останавливаться */
+  .toggle { position: absolute; right: 16px; bottom: 16px; padding: 8px 14px; border: 1px solid #fff8; border-radius: 999px;
+    background: #000a; color: #fff; font: inherit; cursor: pointer; }
+  .toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .more { max-width: 720px; margin: 0 auto; padding: 64px 16px 50vh; }
+  .more p { min-height: 120vh; }
+</style>
+</head>
+<body>
+<section class="hero">
+  <!-- без autoplay: запускает скрипт ниже (видно + движение не отключено); preload="none" — без запуска ни байта видео -->
+  <video class="loop" muted loop playsinline preload="none" poster="media/poster.webp" aria-hidden="true">
+    <source src="media/loop.webm" type='video/webm; codecs="av01.0.08M.08"'>
+    <source src="media/loop.mp4" type="video/mp4">
+  </video>
+  <h1>Петля без шва</h1>
+  <button class="toggle" type="button" hidden>Пауза</button>
+</section>
+
+<main class="more">
+  <p>Ниже первого экрана. Второе видео грузится, только когда до него доскроллили.</p>
+  <figure class="clip">
+    <video class="loop" muted loop playsinline preload="none" poster="media/poster.webp" aria-hidden="true">
+      <source src="media/loop.mp4" type="video/mp4">
+    </video>
+    <button class="toggle" type="button" hidden>Пауза</button>
+  </figure>
+</main>
+
+<script>
+  // Петли играют, только когда видны и пользователь не просил меньше движения.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('video.loop').forEach(v => {
+    const btn = v.parentElement.querySelector('.toggle');
+    let wanted = !calm, seen = false;
+    const sync = () => {
+      if (wanted && seen) v.play().catch(e => {
+        // автоплей запрещён (например, энергосбережение на iOS) — остаётся постер и кнопка «Смотреть»
+        if (e.name === 'NotAllowedError') { wanted = false; sync(); }
+      });
+      else v.pause();
+      btn.textContent = wanted ? 'Пауза' : 'Смотреть';
+    };
+    btn.hidden = false; // без JS кнопка не нужна: остаётся постер
+    btn.onclick = () => { wanted = !wanted; sync(); };
+    // берём последнюю запись: за один вызов их может прийти несколько
+    new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; sync(); }).observe(v);
+  });
+</script>
+</body>
+</html>

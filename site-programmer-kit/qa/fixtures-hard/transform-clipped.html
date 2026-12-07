@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ловушка: transform за правый край внутри overflow:hidden</title>
+<meta name="description" content="Элементы сдвинуты transform и position: relative за правый край, но обрезаны родителем с overflow: hidden. Прокрутки нет.">
+<meta property="og:image" content="http://127.0.0.1:8642/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<style>
+.promo { position: relative; overflow: hidden; min-height: 170px; padding: 20px; border-radius: 16px; background: #eef3fd; }
+.promo__art { position: absolute; right: 0; top: 0; width: 320px; height: 170px; transform: translateX(55%) rotate(-8deg); background: linear-gradient(135deg, #9ab8f0, #dce7fb); border-radius: 24px; }
+.promo__text { position: relative; max-width: 60%; }
+.ribbon-wrap { overflow: hidden; margin: 16px 0; }
+.ribbon { position: relative; left: 45%; width: 100%; white-space: nowrap; padding: 8px 12px; background: #fff3c4; }
+.tilt { overflow: hidden; height: 120px; border: 1px solid #ddd; border-radius: 12px; }
+.tilt__inner { height: 120px; transform: translateX(240px) scale(1.4); background: repeating-linear-gradient(90deg, #f6d6d6 0 20px, #fff 20px 40px); }
+</style>
+</head>
+<body>
+<main id="main">
+<h1>Сдвиги за край внутри обрезки</h1>
+<div class="promo">
+  <div class="promo__art" aria-hidden="true"></div>
+  <p class="promo__text">Картинка-плашка уехала вправо на половину ширины и повёрнута, но промоблок её обрезает.</p>
+</div>
+<div class="ribbon-wrap"><div class="ribbon">Лента сдвинута position: relative на 45 % вправо — длинный текст, который обрезает родитель.</div></div>
+<div class="tilt" aria-hidden="true"><div class="tilt__inner"></div></div>
+<p>Горизонтальной прокрутки у страницы нет ни на одной ширине.</p>
+</main>
+</body>
+</html>

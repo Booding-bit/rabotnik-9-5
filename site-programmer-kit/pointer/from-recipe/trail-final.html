@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>След по финальному рецепту</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0d0f14; color: #eee; font: 16px/1.5 system-ui, sans-serif; }
+  .trail { position: relative; height: 600px; }
+  .trail > img, .trail > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .trail > img { object-fit: cover; }
+  .trail .after { visibility: hidden; }   /* показать, когда «до» загрузится */
+  .spacer { height: 1200px; }
+</style>
+</head>
+<body>
+  <section class="trail" id="trail">
+    <img class="after" src="../img/after.webp" alt="">
+    <canvas></canvas>
+  </section>
+  <div class="spacer"></div>
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const stretch = params.get('fit') === 'stretch';     // наивное чтение: drawImage на весь canvas
+  const useDpr = params.get('dpr') !== '0';
+  const BR = 90;                                        // радиус кисти, CSS px
+  const block = document.getElementById('trail');
+  const cv = block.querySelector('canvas');
+  const ctx = cv.getContext('2d');
+  const img = new Image();
+  img.src = '../img/before.webp';
+  let dpr = 1, raf = 0, last = 0;
+
+  function drawBefore(alpha) {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = alpha;
+    if (stretch) ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    else {
+      const s = Math.max(cv.width / img.naturalWidth, cv.height / img.naturalHeight);
+      const w = img.naturalWidth * s, h = img.naturalHeight * s;
+      ctx.drawImage(img, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function size() {
+    dpr = useDpr ? (window.devicePixelRatio || 1) : 1;
+    const b = cv.getBoundingClientRect();
+    cv.width = Math.round(b.width * dpr); cv.height = Math.round(b.height * dpr);
+    if (img.complete && img.naturalWidth) drawBefore(1);
+  }
+  function brush(x, y) {
+    const r = BR * dpr;
+    ctx.globalCompositeOperation = 'destination-out';
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.6, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  function tick() {
+    if (performance.now() - last > 1500) { drawBefore(1); raf = 0; return; }
+    drawBefore(0.06);
+    raf = requestAnimationFrame(tick);
+  }
+  img.decode().then(() => { size(); block.querySelector('.after').style.visibility = 'visible'; }, () => {});
+  addEventListener('resize', size);
+  block.addEventListener('pointermove', e => {
+    const b = cv.getBoundingClientRect();
+    brush((e.clientX - b.left) * dpr, (e.clientY - b.top) * dpr);
+    last = performance.now();
+    if (!raf) raf = requestAnimationFrame(tick);
+  });
+})();
+</script>
+</body>
+</html>

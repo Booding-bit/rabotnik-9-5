@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ловушка: карусели со своей прокруткой</title>
+<meta name="description" content="Широкое содержимое только внутри прокручиваемых и обрезанных контейнеров. Страница не должна получить горизонтальную прокрутку.">
+<meta property="og:image" content="http://127.0.0.1:8642/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<style>
+/* 1. Карусель со scroll-snap: слайды по 80 % ширины, лента шире экрана, но прокручивается сама */
+.carousel { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 8px 6px 14px; }
+.slide { flex: 0 0 80%; scroll-snap-align: start; border: 1px solid #c4c4c4; border-radius: 12px; padding: 16px; min-height: 150px; }
+.slide a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; }
+/* 2. Лента «на всю ширину» через отрицательные поля: ровно в край экрана, не дальше */
+.bleed { margin: 0 -16px; padding: 6px 16px; overflow-x: auto; }
+.bleed .row { display: flex; gap: 10px; width: max-content; }
+.chip { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #767676; border-radius: 22px; color: var(--fg); text-decoration: none; }
+/* 3. Бегущая строка: дорожка в 2 экрана, обрезана overflow:hidden; при reduce стоит */
+.marquee { overflow: hidden; white-space: nowrap; border-block: 1px solid #ddd; padding: 10px 0; }
+.marquee__track { display: inline-block; padding-left: 100%; }
+@media (prefers-reduced-motion: no-preference) { .marquee__track { animation: marq 18s linear infinite; } }
+@keyframes marq { to { transform: translateX(-100%); } }
+/* 4. JS-карусель как у Swiper: лента сдвинута transform, лишнее обрезано */
+.swiper { overflow: hidden; position: relative; border-radius: 12px; margin: 16px 0; }
+.swiper__wrap { display: flex; transform: translateX(-100%); }
+.swiper__slide { flex: 0 0 100%; padding: 24px; background: #f2f5fb; }
+/* 5. Декор за правым краем секции с overflow-x: clip */
+.decor { position: relative; overflow-x: clip; padding: 16px 0; }
+.decor::after { content: ""; position: absolute; right: -160px; top: 0; width: 320px; height: 100%; background: radial-gradient(circle, #dce7fb, transparent 70%); pointer-events: none; }
+</style>
+</head>
+<body>
+<main id="main">
+<h1>Карусели и ленты</h1>
+<p>На этой странице широкое содержимое есть, но каждое лежит в своём контейнере с прокруткой или обрезкой. Горизонтальной прокрутки у страницы нет.</p>
+<div class="carousel" role="region" aria-label="Отзывы" tabindex="0">
+  <div class="slide"><h2>Слайд 1</h2><p>Текст первого слайда.</p><a href="#s1">Подробнее о первом</a></div>
+  <div class="slide"><h2>Слайд 2</h2><p>Текст второго слайда.</p><a href="#s2">Подробнее о втором</a></div>
+  <div class="slide"><h2>Слайд 3</h2><p>Текст третьего слайда.</p><a href="#s3">Подробнее о третьем</a></div>
+</div>
+<div class="bleed" role="region" aria-label="Категории" tabindex="0"><div class="row">
+  <a class="chip" href="#c1">Квартиры</a><a class="chip" href="#c2">Дома</a><a class="chip" href="#c3">Участки</a><a class="chip" href="#c4">Коммерция</a><a class="chip" href="#c5">Гаражи</a><a class="chip" href="#c6">Новостройки</a>
+</div></div>
+<div class="marquee" aria-hidden="true"><span class="marquee__track">Бегущая строка с новостями студии — она длиннее экрана, но обрезана контейнером.</span></div>
+<div class="swiper" aria-roledescription="карусель"><div class="swiper__wrap">
+  <div class="swiper__slide">Прошлый слайд (уехал влево)</div>
+  <div class="swiper__slide">Текущий слайд</div>
+  <div class="swiper__slide">Следующий слайд (ждёт справа, обрезан)</div>
+</div></div>
+<section class="decor"><h2>Секция с декором</h2><p>Пятно справа выходит за край секции, но обрезано через overflow-x: clip.</p></section>
+</main>
+</body>
+</html>

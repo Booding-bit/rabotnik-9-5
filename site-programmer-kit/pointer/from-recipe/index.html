@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сборка по рецепту</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0d0f14; color: #f2f2f2; font: 16px/1.5 system-ui, sans-serif; }
+
+  /* 1. Проявление под курсором: два слоя absolute; inset:0; object-fit:cover */
+  .reveal { position: relative; height: 600px; }
+  .reveal > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .reveal .before {
+    --x: 50%; --y: 50%; --r: 0px;
+    -webkit-mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), transparent 60%, #000 100%);
+            mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), transparent 60%, #000 100%);
+  }
+  .reveal .copy { position: absolute; left: 48px; bottom: 48px; }
+  .reveal h1 { margin: 0 0 20px; font-size: 56px; line-height: 1.05; text-shadow: 0 2px 12px #000; }
+  #hero2 { width: min(640px, calc(100% - 32px)); height: 400px; margin: 80px auto; }
+
+  /* 6. Перекат */
+  .roll { display: inline-block; padding: 16px 28px; border-radius: 999px; background: #f2f2f2; color: #111;
+          text-decoration: none; font: 600 18px/1.2 system-ui, sans-serif; }
+  .roll .in { display: block; overflow: hidden; height: 1.2em; line-height: 1.2; }
+  .roll .in span { display: block; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+  @media (hover: hover) { .roll:hover .in span { transform: translateY(-100%); } }
+  .roll:focus-visible .in span { transform: translateY(-100%); }
+  .roll:focus-visible { outline: 3px solid #ffcf4a; outline-offset: 3px; }
+
+  /* 6. Свечение: div поверх, двигать transform */
+  .glowsec { position: relative; height: 500px; background: #151822; display: grid; place-items: center; }
+  .glowsec p { font-size: 28px; margin: 0; }
+  .glow { position: absolute; left: 0; top: 0; width: 520px; height: 520px; margin: -260px 0 0 -260px;
+          border-radius: 50%; background: radial-gradient(closest-side, rgba(255,190,90,.45), rgba(255,190,90,0));
+          pointer-events: none; will-change: transform; }
+
+  /* 6. Плашка поверх живого фона */
+  .live { position: relative; height: 520px; overflow: hidden; background: #2a2f45; }
+  .blob { position: absolute; width: 420px; height: 420px; border-radius: 50%; filter: blur(30px); }
+  .b1 { background: #fff; left: 10%; top: 10%; animation: drift1 9s ease-in-out infinite alternate; }
+  .b2 { background: #ffe14d; left: 55%; top: 30%; animation: drift2 7s ease-in-out infinite alternate; }
+  .b3 { background: #5fd0ff; left: 30%; top: 45%; animation: drift1 11s ease-in-out infinite alternate-reverse; }
+  @keyframes drift1 { to { transform: translate(260px, 60px); } }
+  @keyframes drift2 { to { transform: translate(-300px, -80px); } }
+  .plate { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 560px; padding: 28px 32px;
+           border-radius: 20px; color: #fff; background: rgba(0,0,0,.55);
+           -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+  .plate h2 { margin: 0 0 8px; font-size: 30px; }
+  .plate p { margin: 0; font-size: 18px; }
+  @media (prefers-reduced-motion: reduce) { .blob { animation: none; } }
+
+  .spacer { height: 1500px; }
+</style>
+</head>
+<body>
+  <section class="reveal" id="hero">
+    <img class="after" src="../img/after.webp" alt="">
+    <img class="before" src="../img/before.webp" alt="">
+    <div class="copy">
+      <h1>Сад, который<br>проявляется</h1>
+      <a class="roll" href="#form"><span class="in"><span>Записаться</span><span aria-hidden="true">Записаться</span></span></a>
+    </div>
+  </section>
+
+  <section class="glowsec" id="glowsec">
+    <div class="glow"></div>
+    <p>Свечение за курсором</p>
+  </section>
+
+  <section class="live" id="live">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+    <div class="plate"><h2>Плашка поверх живого фона</h2><p>Белый текст должен читаться на самом светлом кадре фона.</p></div>
+  </section>
+
+  <section class="reveal" id="hero2">
+    <img class="after" src="../img/after.webp" alt="">
+    <img class="before" src="../img/before.webp" alt="">
+  </section>
+
+  <div class="spacer" id="form"></div>
+
+<script>
+(() => {
+  const R = 170;                       // радиус круга (в рецепте — «R», значение не задано)
+  const K = 0.15;                      // lerp
+  const params = new URLSearchParams(location.search);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const touch = matchMedia('(hover: none)').matches;
+
+  function initReveal(block) {
+    const layer = block.querySelector('.before');
+    const target = params.get('listen') === 'layer' ? layer : block;   // где слушать события
+    let cx = 0, cy = 0, cr = 0, tx = 0, ty = 0, tr = 0, raf = 0, lastX = null, lastY = null;
+    const write = () => {
+      layer.style.setProperty('--x', cx + 'px');
+      layer.style.setProperty('--y', cy + 'px');
+      layer.style.setProperty('--r', cr + 'px');
+    };
+    const local = (x, y) => { const b = layer.getBoundingClientRect(); return [x - b.left, y - b.top]; };
+    const tick = () => {
+      cx += (tx - cx) * K; cy += (ty - cy) * K; cr += (tr - cr) * K;
+      if (Math.abs(tx - cx) + Math.abs(ty - cy) + Math.abs(tr - cr) < 0.5) {
+        cx = tx; cy = ty; cr = tr; write(); raf = 0; return;
+      }
+      write(); raf = requestAnimationFrame(tick);
+    };
+    const kick = () => {
+      if (reduce) { cx = tx; cy = ty; cr = tr; write(); return; }
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+
+    if (touch) {
+      if (reduce) {
+        block.addEventListener('pointerdown', e => {
+          [cx, cy] = local(e.clientX, e.clientY); cr = R; write();
+        });
+        return;
+      }
+      // круг ходит сам; вне экрана пауза
+      let visible = false;
+      const walk = t => {
+        const w = layer.clientWidth, h = layer.clientHeight;
+        cx = w * (0.5 + 0.32 * Math.sin(t / 1400));
+        cy = h * (0.5 + 0.28 * Math.sin(t / 1900 + 1));
+        cr = R; write();
+        raf = visible ? requestAnimationFrame(walk) : 0;
+      };
+      new IntersectionObserver(([en]) => {
+        visible = en.isIntersecting;
+        if (visible && !raf) raf = requestAnimationFrame(walk);
+      }).observe(block);
+      return;
+    }
+
+    target.addEventListener('pointerenter', e => {
+      lastX = e.clientX; lastY = e.clientY;
+      [tx, ty] = local(lastX, lastY); cx = tx; cy = ty; write();
+    });
+    target.addEventListener('pointermove', e => {
+      lastX = e.clientX; lastY = e.clientY;
+      [tx, ty] = local(lastX, lastY); tr = R; kick();
+    });
+    target.addEventListener('pointerleave', () => { lastX = null; tr = 0; kick(); });
+    addEventListener('scroll', () => {
+      if (lastX === null) return;
+      [tx, ty] = local(lastX, lastY); kick();
+    }, { passive: true });
+  }
+  document.querySelectorAll('.reveal').forEach(initReveal);
+
+  // Свечение за курсором: transform в rAF
+  document.querySelectorAll('.glowsec').forEach(sec => {
+    const glow = sec.querySelector('.glow');
+    let gx = 0, gy = 0, graf = 0;
+    sec.addEventListener('pointermove', e => {
+      const b = sec.getBoundingClientRect(); gx = e.clientX - b.left; gy = e.clientY - b.top;
+      if (!graf) graf = requestAnimationFrame(() => { graf = 0; glow.style.transform = `translate(${gx}px, ${gy}px)`; });
+    });
+  });
+})();
+</script>
+</body>
+</html>

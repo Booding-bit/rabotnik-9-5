@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дефект: секция width 100vw на десктопе с полосой прокрутки</title>
+<meta name="description" content="Секция на всю ширину через 100vw. С обычной полосой прокрутки, как в Windows, 100vw шире видимой области, и появляется горизонтальная прокрутка.">
+<meta property="og:image" content="http://127.0.0.1:8642/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<style>
+.full { width: 100vw; margin-left: calc(50% - 50vw); padding: 40px 16px; background: #eef3fd; }
+.full p { max-width: 960px; margin: 0 auto; }
+.tall { height: 1600px; }
+</style>
+</head>
+<body>
+<main id="main">
+<h1>Полоса на всю ширину</h1>
+<p>На телефоне полоса прокрутки накладная и места не занимает. На десктопе с обычной полосой 100vw больше видимой ширины на ширину полосы.</p>
+<section class="full"><p>Секция на всю ширину экрана через width: 100vw и margin-left: calc(50% - 50vw).</p></section>
+<div class="tall"></div>
+</main>
+</body>
+</html>

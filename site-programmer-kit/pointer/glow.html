@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Свечение: замер</title>
+<style>
+  /* Стенд для замера: ?mode=bg | transform | blur */
+  body { margin: 0; font: 18px/1.5 system-ui, sans-serif; color: #e9e6df; background: #0b0d12; }
+  .hero { position: relative; height: 100vh; overflow: hidden; padding: 64px; box-sizing: border-box; }
+  .hero h1 { font-size: 64px; margin: 0 0 16px; max-width: 900px; }
+  .hero p { max-width: 640px; }
+  /* bg: свечение — radial-gradient на фоне, позиция из mousemove (как в рецепте) */
+  .mode-bg .hero { background: radial-gradient(circle 320px at var(--gx, 50%) var(--gy, 50%), rgba(255, 170, 90, .35), transparent 70%), #0b0d12; }
+  /* transform: отдельный слой с градиентом, двигается transform */
+  .glow { display: none; position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; border-radius: 50%; }
+  .mode-transform .glow { display: block; width: 640px; height: 640px; margin: -320px 0 0 -320px;
+                          background: radial-gradient(closest-side, rgba(255, 170, 90, .35), transparent); }
+  /* blur: сплошной круг с filter: blur, двигается transform */
+  .mode-blur .glow { display: block; width: 360px; height: 360px; margin: -180px 0 0 -180px;
+                     background: rgba(255, 170, 90, .45); filter: blur(70px); }
+</style>
+</head>
+<body>
+<section class="hero">
+  <div class="glow"></div>
+  <h1>Свечение за курсором</h1>
+  <p>Стенд сравнивает два способа: перерисовка градиента на фоне и перенос готового слоя через transform.
+     Текст здесь нужен, чтобы перерисовка фона стоила как на настоящем первом экране.</p>
+  <p>Ещё абзац текста для веса страницы: заголовок, подзаголовок, кнопки, всё как обычно.</p>
+</section>
+<script>
+  const mode = new URLSearchParams(location.search).get('mode') || 'transform';
+  document.documentElement.className = 'mode-' + mode;
+  const hero = document.querySelector('.hero');
+  const glow = document.querySelector('.glow');
+  if (mode === 'bg') {
+    hero.addEventListener('mousemove', e => {
+      const b = hero.getBoundingClientRect();
+      hero.style.setProperty('--gx', e.clientX - b.left + 'px');
+      hero.style.setProperty('--gy', e.clientY - b.top + 'px');
+    });
+  } else {
+    let gx = 0, gy = 0, raf = 0;
+    hero.addEventListener('pointermove', e => {
+      const b = hero.getBoundingClientRect();
+      gx = e.clientX - b.left; gy = e.clientY - b.top;
+      raf ||= requestAnimationFrame(() => { glow.style.transform = `translate3d(${gx}px, ${gy}px, 0)`; raf = 0; });
+    });
+  }
+</script>
+</body>
+</html>

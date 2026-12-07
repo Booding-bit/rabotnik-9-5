@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пограничный случай: html overflow-x hidden и декор</title>
+<meta name="description" content="Только у html стоит overflow-x: hidden, за край уходит декоративное пятно. Ждём мелочь про спрятанное переполнение, не блокер.">
+<meta property="og:image" content="http://127.0.0.1:8642/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<style>
+html { overflow-x: hidden; }
+.hero { position: relative; padding: 24px 0; }
+.blob { position: absolute; right: -140px; top: 0; width: 300px; height: 200px; border-radius: 50%; background: radial-gradient(circle, #dce7fb, #ffffff 70%); pointer-events: none; }
+</style>
+</head>
+<body>
+<main id="main">
+<section class="hero">
+  <div class="blob" aria-hidden="true"></div>
+  <h1>Декор за краем</h1>
+  <p>Пятно справа уходит за край экрана, html { overflow-x: hidden } его прячет. Текст не страдает.</p>
+</section>
+</main>
+</body>
+</html>

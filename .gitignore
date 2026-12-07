@@ -1,0 +1,10 @@
+node_modules/
+.worktrees/
+# Сборка «Відповідь банку»: генерируется командой npm run build, в git не хранится
+vidpovid-banku/site/
+vidpovid-banku/dist/
+*.zip
+.env
+.env.*
+.DS_Store
+Thumbs.db

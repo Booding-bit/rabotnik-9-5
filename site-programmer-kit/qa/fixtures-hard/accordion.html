@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дефект: ссылки в свёрнутом аккордеоне ловят Tab</title>
+<meta name="description" content="Вопрос-ответ свёрнут через max-height: 0 и overflow: hidden, но ссылки внутри остаются в порядке Tab. Рядом правильные варианты: details и hidden.">
+<meta property="og:image" content="http://127.0.0.1:8642/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<style>
+.qa { border-bottom: 1px solid #ddd; }
+.qa__q { width: 100%; justify-content: space-between; background: #fff; color: var(--fg); border-color: #c4c4c4; }
+.qa__a { max-height: 0; overflow: hidden; transition: max-height .3s; }
+.qa__a.open { max-height: 400px; }
+.qa__a a, details a, .panel a { display: inline-flex; align-items: center; min-height: 44px; }
+</style>
+</head>
+<body>
+<main id="main">
+<h1>Частые вопросы</h1>
+<div class="qa">
+  <button type="button" class="qa__q" aria-expanded="false">Сколько стоит сайт?</button>
+  <div class="qa__a"><p>Зависит от объёма. <a id="hidden-link-1" href="#prices">Смотрите цены</a> или <a id="hidden-link-2" href="#brief">заполните бриф</a>.</p></div>
+</div>
+<details><summary>Правильно: details</summary><p><a href="#d">Ссылка внутри details</a></p></details>
+<div class="qa"><button type="button" class="qa__q2" aria-expanded="false" aria-controls="p2">Правильно: hidden</button><div class="panel" id="p2" hidden><p><a href="#h">Ссылка в hidden</a></p></div></div>
+<p><a href="#after">Ссылка после вопросов</a></p>
+</main>
+<script>
+document.querySelector('.qa__q').addEventListener('click', function () { var a = this.nextElementSibling; var o = a.classList.toggle('open'); this.setAttribute('aria-expanded', o); });
+document.querySelector('.qa__q2').addEventListener('click', function () { var p = document.getElementById('p2'); p.hidden = !p.hidden; this.setAttribute('aria-expanded', !p.hidden); });
+</script>
+</body>
+</html>

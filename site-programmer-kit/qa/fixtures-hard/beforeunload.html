@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка: окно «Покинуть сайт?» при уходе</title>
+<meta name="description" content="Страница всегда спрашивает подтверждение ухода. Перезагрузка для проверки reduced motion не должна зависнуть или сорваться.">
+<meta property="og:image" content="http://127.0.0.1:8642/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<style>
+.blob { width: 96px; height: 96px; border-radius: 50%; background: #0b57d0; animation: drift 3s ease-in-out infinite; }
+@keyframes drift { 50% { transform: translateX(40px); } }
+</style>
+</head>
+<body>
+<main id="main">
+<h1>Не уходите!</h1>
+<p>Обработчик beforeunload стоит всегда, даже когда ничего не заполнено. Плюс бесконечная анимация, которая не выключается при reduce, — её проверка должна дойти до конца.</p>
+<div class="blob" aria-hidden="true"></div>
+<p><a href="#x">Ссылка, чтобы Tab было куда нажать</a></p>
+<form action="#"><label for="n">Имя</label><br><input id="n" type="text" style="min-height:44px"></form>
+</main>
+<script>
+window.addEventListener('beforeunload', function (e) { e.preventDefault(); e.returnValue = ''; });
+</script>
+</body>
+</html>

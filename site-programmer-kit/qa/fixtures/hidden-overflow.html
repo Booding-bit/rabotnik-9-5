@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дефект: переполнение спрятано overflow-x</title>
+<meta name="description" content="Фикстура для проверки qa-shots: Дефект: переполнение спрятано overflow-x.">
+<meta property="og:title" content="Дефект: переполнение спрятано overflow-x">
+<meta property="og:image" content="http://127.0.0.1:8641/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<style>
+html, body { overflow-x: hidden; } .ticker { width: 900px; padding: 12px; background: #fff6d6; }
+</style>
+</head>
+<body>
+<main id="main">
+<h1>Спрятанное переполнение</h1>
+<p>Обычный абзац текста, чтобы страница выглядела как настоящая. Здесь нет ничего лишнего, кроме одного намеренного дефекта.</p>
+<div class="ticker">Важная строка с условиями акции, которая на телефоне уходит за правый край и обрезается.</div>
+</main>
+</body>
+</html>

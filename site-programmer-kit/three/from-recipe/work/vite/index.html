@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D по рецепту</title>
+<link rel="stylesheet" href="/src/style.css">
+<script type="module" src="/src/app.js"></script>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div class="copy">
+      <h1>Объект, который хочется покрутить</h1>
+      <p>Страница собрана только по тексту рецепта: постер сразу, 3D после первой отрисовки.</p>
+    </div>
+    <div class="model3d" id="model3d">
+      <img class="poster" src="poster.webp" alt="Модель продукта" width="600" height="600" fetchpriority="high">
+    </div>
+  </section>
+  <section class="more"><h2>Ниже первого экрана</h2><p>Прокрутка поворачивает модель; вне экрана рендер стоит.</p></section>
+  <section class="more"><h2>Ещё секция</h2><p>Текст.</p></section>
+</main>
+</body>
+</html>

@@ -1,0 +1,17 @@
+:root { --bg: #14161a; --fg: #eef0f3; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font: 18px/1.5 system-ui, sans-serif; }
+.hero { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 32px; padding: 0 5vw; }
+.copy h1 { font-size: clamp(32px, 5vw, 64px); line-height: 1.05; margin: 0 0 16px; }
+.model3d { position: relative; width: 100%; max-width: 600px; aspect-ratio: 1; justify-self: center; }
+.model3d .poster, .model3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.model3d .poster { object-fit: contain; transition: opacity .6s; }
+.model3d canvas { opacity: 0; transition: opacity .6s; }
+.model3d.is-3d canvas { opacity: 1; }
+.model3d.is-3d .poster { opacity: 0; }
+.more { min-height: 90vh; padding: 10vh 5vw; border-top: 1px solid #2a2d33; }
+@media (max-width: 767px) {
+  .hero { grid-template-columns: 1fr; padding: 24px 16px; }
+  .more { padding: 10vh 16px; }
+}
+.poster-mode, .poster-mode body { background: transparent; }

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Картинки: ленивые, picture, SVG без расширения</title>
+<meta name="description" content="Ленивые картинки ниже первого экрана, picture с размером из CSS, SVG-логотип без расширения в адресе и одна ленивая картинка без размеров.">
+<meta property="og:image" content="http://127.0.0.1:8642/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<style>
+.logo { display: block; height: 40px; width: auto; margin-bottom: 16px; }
+.hero-pic img { display: block; width: 100%; height: 240px; object-fit: cover; border-radius: 12px; }
+.spacer { height: 1600px; background: linear-gradient(#fff, #f3f6fb); }
+.strip { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; }
+.strip img { flex: none; width: 260px; height: 160px; object-fit: cover; }
+</style>
+</head>
+<body>
+<main id="main">
+<img class="logo" src="/img/logo" alt="Студия «Пример»">
+<h1>Картинки разных видов</h1>
+<picture class="hero-pic">
+  <source type="image/webp" srcset="photo-800.webp">
+  <img src="photo-800.jpg" alt="Градиент с кругами: размер задан в CSS">
+</picture>
+<div class="spacer"></div>
+<h2>Ниже первого экрана</h2>
+<img src="photo2-800.jpg" width="800" height="500" loading="lazy" alt="Ленивая картинка с размерами">
+<img class="js-lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="photo-800.jpg" width="800" height="500" alt="Ленивая картинка через IntersectionObserver">
+<div class="strip" role="region" aria-label="Лента фото" tabindex="0">
+  <img src="photo-800.jpg" alt="Фото 1" loading="lazy" width="260" height="160">
+  <img src="photo2-800.jpg" alt="Фото 2" loading="lazy" width="260" height="160">
+  <img src="photo-800.jpg?3" alt="Фото 3" loading="lazy" width="260" height="160">
+  <img src="photo2-800.jpg?4" alt="Фото 4" loading="lazy" width="260" height="160">
+</div>
+<h2>Дефект</h2>
+<img id="no-dims" src="photo2-800.jpg?nodims" loading="lazy" alt="Ленивая картинка без размеров">
+</main>
+<script>
+(function () {
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.src = e.target.dataset.src; io.unobserve(e.target); } });
+  }, { rootMargin: '200px' });
+  document.querySelectorAll('img.js-lazy').forEach(function (i) { io.observe(i); });
+})();
+</script>
+</body>
+</html>

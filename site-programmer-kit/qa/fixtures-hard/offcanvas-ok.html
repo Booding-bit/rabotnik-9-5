@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ловушка: закрытое меню сделано правильно</title>
+<meta name="description" content="Выезжающее меню за краем внутри overflow-x: clip и с visibility: hidden в закрытом состоянии. Находок быть не должно.">
+<meta property="og:image" content="http://127.0.0.1:8642/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<style>
+.page { position: relative; overflow-x: clip; }
+.bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; border-bottom: 1px solid #e3e3e3; }
+.logo { font-weight: 700; }
+.drawer { position: absolute; top: 0; right: 0; width: 260px; min-height: 100%; padding: 16px; background: #fff; box-shadow: -4px 0 16px rgba(0,0,0,.15); transform: translateX(100%); visibility: hidden; transition: transform .3s, visibility 0s .3s; }
+.drawer.open { transform: none; visibility: visible; transition: transform .3s, visibility 0s; }
+.drawer a { display: flex; align-items: center; min-height: 44px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="bar"><span class="logo">Студия</span><button type="button" class="burger" aria-expanded="false" aria-controls="drawer">Меню</button></div>
+  <nav id="drawer" class="drawer" aria-label="Меню">
+    <a href="#a">Главная</a><a href="#b">Услуги</a><a href="#c">Контакты</a>
+  </nav>
+  <main id="main">
+    <h1>Меню закрыто правильно</h1>
+    <p>Закрытое меню спрятано через visibility: hidden, поэтому Tab его пропускает, а overflow-x: clip не даёт браузеру прокрутить обёртку.</p>
+    <p><a href="#more">Ссылка в тексте после меню</a></p>
+  </main>
+</div>
+<script>
+document.querySelector('.burger').addEventListener('click', function () {
+  var d = document.getElementById('drawer'); var o = d.classList.toggle('open'); this.setAttribute('aria-expanded', o);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чистая страница: ловушки для ложных срабатываний</title>
+<meta name="description" content="Эталон для qa-shots: страница без дефектов, но с приёмами, на которых проверки часто ошибаются.">
+<meta property="og:title" content="Чистая страница">
+<meta property="og:image" content="http://127.0.0.1:8641/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<script src="good-app.js" defer></script>
+<style>
+/* Ловушки: каждая выглядит как дефект для наивной проверки, но дефектом не является. */
+html { scroll-padding-top: 120px; }                       /* фокус не уходит под липкую шапку */
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }  /* плавная прокрутка к фокусу */
+.skip { position: absolute; left: 8px; top: -100px; z-index: 10; padding: 10px 14px; background: #fff; border: 2px solid var(--accent); border-radius: 6px; }
+.skip:focus { top: 8px; }                                  /* ссылка «к содержимому» видна только в фокусе */
+.site-header { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid #e3e3e3; }
+.row { max-width: 960px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.logo { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--fg); text-decoration: none; }
+.nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; }
+.hero { padding: 32px 0 8px; }
+.band { position: relative; height: 72px; overflow: hidden; margin-bottom: 16px; }  /* декор торчит вправо, но обрезан контейнером */
+.band .blob { position: absolute; right: -120px; top: -40px; width: 320px; height: 160px; border-radius: 50%; background: radial-gradient(circle, #dce7fb, #ffffff 70%); }
+.dot { width: 56px; height: 56px; border-radius: 50%; background: var(--accent); }
+@media (prefers-reduced-motion: no-preference) { .dot { animation: pulse 2s ease-in-out infinite; } }
+@keyframes pulse { 50% { transform: scale(1.12); } }
+.table-wrap { overflow-x: auto; border: 1px solid #ddd; border-radius: 8px; }  /* широкая таблица со своей прокруткой */
+.table-wrap table { width: 720px; border-collapse: collapse; }
+.table-wrap th, .table-wrap td { padding: 10px 12px; border-bottom: 1px solid #eee; text-align: left; }
+.btn-ghost { background: #fff; color: var(--accent); }
+.btn-ghost:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--accent); transition: box-shadow .4s ease; }  /* фокус тенью с переходом */
+.card-link { position: relative; display: block; padding: 16px; border: 1px solid #ddd; border-radius: 10px; color: var(--fg); text-decoration: none; }
+.card-link:focus-visible { outline: none; }
+.card-link:focus-visible::after { content: ""; position: absolute; inset: -5px; border: 3px solid var(--accent); border-radius: 12px; }  /* фокус через ::after */
+.form-row { margin: 12px 0; }
+.form-row input[type=text], .form-row input[type=date] { min-height: 44px; width: 100%; max-width: 360px; padding: 8px 12px; font: inherit; border: 1px solid #767676; border-radius: 6px; }
+.check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; }
+.check input { width: 20px; height: 20px; margin: 0; }      /* маленький чекбокс, но подпись — часть цели */
+.seg { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid #c4c4c4; border-radius: 10px; }
+.seg__item { position: relative; }
+.seg__item input { position: absolute; inset: 0; margin: 0; opacity: 0; }            /* настоящий radio спрятан */
+.seg__item span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; }
+.seg__item input:checked + span { background: #e8effc; font-weight: 600; }
+.seg__item input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }  /* фокус рисует соседний span */
+#app { min-height: 132px; }                                  /* место под блок, который дорисует JS: сдвига нет */
+.site-footer { border-top: 1px solid #e3e3e3; margin-top: 48px; padding: 16px 0; }
+.site-footer ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.site-footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержимому</a>
+<header class="site-header">
+  <div class="row">
+    <a class="logo" href="good.html">Студия «Пример»</a>
+    <nav class="nav" aria-label="Основное меню"><a href="#uslugi">Услуги</a><a href="#ceny">Цены</a><a href="#kontakty">Контакты</a></nav>
+  </div>
+</header>
+<main id="main">
+<section class="hero">
+  <h1>Чистая страница без дефектов</h1>
+  <p>Здесь собраны приёмы, на которых проверки часто ошибаются: <a href="#ceny">ссылка внутри предложения</a>, таблица с собственной прокруткой, декор, обрезанный контейнером, фокус через тень с переходом и через псевдоэлемент.</p>
+  <div class="dot" aria-hidden="true"></div>
+</section>
+<div class="band" aria-hidden="true"><div class="blob"></div></div>
+<img src="photo-800.jpg" width="800" height="500" alt="Градиент с цветными кругами">
+<h2 id="uslugi">Услуги</h2>
+<a class="card-link" href="#uslugi-1"><strong>Сайт-визитка</strong><br>Одна страница, адаптив и форма заявки.</a>
+<h2 id="ceny">Цены</h2>
+<div class="table-wrap" role="region" aria-label="Таблица цен" tabindex="0">
+<table>
+<thead><tr><th scope="col">Услуга</th><th scope="col">Срок</th><th scope="col">Что входит</th><th scope="col">Цена</th></tr></thead>
+<tbody>
+<tr><td>Визитка</td><td>5 дней</td><td>Одна страница, форма</td><td>[уточнить]</td></tr>
+<tr><td>Лендинг</td><td>10 дней</td><td>До 8 блоков, анимации</td><td>[уточнить]</td></tr>
+</tbody>
+</table>
+</div>
+<p><button type="button" class="btn-ghost">Сравнить тарифы</button></p>
+<h2 id="kontakty">Контакты</h2>
+<div id="app" aria-live="polite"></div>
+<form action="#">
+  <div class="form-row"><div class="seg" role="radiogroup" aria-label="Кто обращается">
+    <label class="seg__item"><input type="radio" name="who" value="person" checked><span>Частное лицо</span></label>
+    <label class="seg__item"><input type="radio" name="who" value="company"><span>Компания</span></label>
+  </div></div>
+  <div class="form-row"><label for="name">Имя</label><br><input id="name" type="text" autocomplete="name"></div>
+  <div class="form-row"><label for="when">Удобная дата</label><br><input id="when" type="date"></div>
+  <div class="form-row"><label class="check"><input type="checkbox" name="agree"> Согласен на обработку данных</label></div>
+  <button type="submit">Отправить</button>
+</form>
+<img src="photo2-800.jpg" width="800" height="500" loading="lazy" alt="Зелёный градиент, ленивая картинка внизу">
+</main>
+<footer class="site-footer">
+  <div class="row"><ul><li><a href="#privacy">Конфиденциальность</a></li><li><a href="#offer">Оферта</a></li></ul></div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Контраст на градиенте</title>
+<meta name="description" content="Текст на градиентах: светлый на тёмном (норма), градиентный заголовок (норма), селект со стрелкой из градиентов (норма) и серый на светлом градиенте (дефект).">
+<meta property="og:image" content="http://127.0.0.1:8642/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<style>
+.hero { background: radial-gradient(900px 480px at 85% -10%, #16305a, transparent 72%), #0b1526; color: #f3f6fb; padding: 32px 20px; }
+.hero p { color: rgba(243, 246, 251, .86); max-width: 40ch; }
+.fade { background: linear-gradient(90deg, #ffffff, #e6e6e6); padding: 20px; }
+.fade p { color: #8a8a8a; }
+.grad-title { background: linear-gradient(90deg, #1b2a4a, #3a1b4a); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 40px; line-height: 1.2; margin: 24px 20px; }
+.sel { appearance: none; -webkit-appearance: none; font: inherit; color: #0e1b2e; padding: 10px 40px 10px 12px; border: 1px solid #556173; border-radius: 8px; min-height: 44px;
+  background: #fff linear-gradient(45deg, transparent 50%, #556173 50%) no-repeat calc(100% - 20px) 50% / 6px 6px, linear-gradient(135deg, #556173 50%, transparent 50%) no-repeat calc(100% - 14px) 50% / 6px 6px; }
+label { display: block; margin: 16px 20px 4px; }
+</style>
+</head>
+<body>
+<main id="main">
+<section class="hero">
+  <h1 id="ok-title">Светлый текст на тёмном градиенте</h1>
+  <p id="ok-alpha">Полупрозрачный светлый текст на тёмном градиенте читается хорошо: контраст выше нормы.</p>
+</section>
+<h2 class="grad-title" id="clip-ok">Заголовок с градиентом в буквах</h2>
+<div class="fade"><p id="bad-fade">Серый текст на светлом градиенте: контраст около 3:1, ниже нормы 4,5:1.</p></div>
+<label for="ok-select">Ваш случай</label>
+<select id="ok-select" class="sel"><option>Оберіть варіант</option><option>Другой вариант</option></select>
+<p style="margin: 24px 20px">Обычный текст на белом фоне для сравнения.</p>
+</main>
+</body>
+</html>

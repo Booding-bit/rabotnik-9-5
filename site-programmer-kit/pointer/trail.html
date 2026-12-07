@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проявление со следом</title>
+<style>
+  body { margin: 0; background: #0b0d12; }
+  .hero { position: relative; height: 100vh; overflow: hidden; }
+  .layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  canvas.layer { display: block; }
+  .after { visibility: hidden; }  /* «после» — когда «до» загрузилось */
+</style>
+</head>
+<body>
+<section class="hero">
+  <img class="layer after" src="img/after.webp" alt="">
+  <canvas class="layer trail" aria-hidden="true"></canvas>
+</section>
+<script>
+  // Вариант со следом: canvas с картинкой «до», кисть стирает, след затухает
+  // ?naive — только полупрозрачная дорисовка и вечный цикл (для сравнения)
+  const naive = new URLSearchParams(location.search).has('naive');
+  const hero = document.querySelector('.hero');
+  const cv = document.querySelector('.trail'), ctx = cv.getContext('2d');
+  const img = new Image(); img.src = 'img/before.webp';
+  let w = 0, h = 0, dpr = 1, last = 0, raf = 0, pts = [];
+
+  function paint(a) {                       // «до» поверх, cover, с прозрачностью a
+    const s = Math.max(w / img.naturalWidth, h / img.naturalHeight), iw = img.naturalWidth * s, ih = img.naturalHeight * s;
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a;
+    ctx.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
+    ctx.globalAlpha = 1;
+  }
+  function brush(x, y) {                    // мягкая кисть стирает «до»
+    const r = 90 * dpr, g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  function frame(t) {
+    paint(.06);                             // след затухает
+    for (const [x, y] of pts) brush(x, y);
+    pts = [];
+    if (!naive && t - last > 1500) { paint(1); raf = 0; return; }   // 1.5 с покоя: «до» целиком и стоп
+    raf = requestAnimationFrame(frame);
+  }
+  function fit() {
+    const b = cv.getBoundingClientRect();
+    dpr = Math.min(devicePixelRatio, 2);
+    w = cv.width = Math.round(b.width * dpr); h = cv.height = Math.round(b.height * dpr);
+    paint(1);
+  }
+  hero.addEventListener('pointermove', e => {
+    const b = cv.getBoundingClientRect();
+    pts.push([(e.clientX - b.left) * dpr, (e.clientY - b.top) * dpr]);
+    last = performance.now();
+    if (!raf) raf = requestAnimationFrame(frame);
+  });
+  img.decode().then(() => { fit(); document.querySelector('.after').style.visibility = 'visible'; }, () => {});
+  addEventListener('resize', () => { if (img.complete) fit(); });
+</script>
+</body>
+</html>

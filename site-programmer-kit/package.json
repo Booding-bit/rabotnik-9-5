@@ -1,0 +1,10 @@
+{
+  "name": "site-programmer-kit",
+  "private": true,
+  "description": "Проверенные примеры к навыкам web-motion-effects и premium-site-build: демо, тесты в Chromium, скрипт проверки сайта",
+  "devDependencies": {
+    "@gltf-transform/cli": "4.5.1",
+    "axe-core": "4.14.1",
+    "three": "0.187.0"
+  }
+}

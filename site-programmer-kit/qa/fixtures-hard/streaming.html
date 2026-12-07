@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка: потоки и long-polling без конца</title>
+<meta name="description" content="Страница держит открытыми поток событий (SSE), бесконечный fetch-поток и цикл long-polling. Сеть никогда не затихает; проверка должна закончиться сама.">
+<meta property="og:image" content="http://127.0.0.1:8642/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<script>
+// Запускается до load: SSE, бесконечный поток и long-polling. Ошибки пишутся в консоль, как в настоящих приложениях.
+(function () {
+  window.__live = { sse: 0, chunks: 0, polls: 0 };
+  var es = new EventSource('/__sse');
+  es.onmessage = function () { window.__live.sse++; };
+  es.onerror = function () { if (es.readyState === EventSource.CLOSED) console.error('SSE: соединение закрыто'); };
+  fetch('/__stream', { cache: 'no-store' }).then(function (r) {
+    var rd = r.body.getReader();
+    (function pump() { return rd.read().then(function (x) { if (x.done) return; window.__live.chunks++; return pump(); }); })();
+  }).catch(function (e) { console.error('Поток оборвался:', e && e.message); });
+  (function poll() {
+    fetch('/__longpoll?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function () { window.__live.polls++; poll(); })
+      .catch(function (e) { console.error('Long-poll упал:', e && e.message); setTimeout(poll, 1000); });
+  })();
+})();
+</script>
+</head>
+<body>
+<main id="main">
+<h1>Сеть никогда не затихает</h1>
+<p>Здесь три соединения висят всегда: события с сервера каждые 100 мс, поток байтов, который не кончается, и опрос, где сервер держит каждый ответ 2 секунды.</p>
+<div style="height: 1400px"></div>
+<p id="live" aria-live="off">Счётчик ниже первого экрана: <span id="n">0</span></p>
+<p><a href="#top">Наверх</a></p>
+</main>
+<script>
+setInterval(function () { var l = window.__live; document.getElementById('n').textContent = l.sse + ' / ' + l.chunks + ' / ' + l.polls; }, 250);
+</script>
+</body>
+</html>

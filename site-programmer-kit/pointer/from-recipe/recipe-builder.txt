@@ -1,0 +1,15 @@
+## 1. Проявление под курсором
+- Два слоя `absolute; inset:0; object-fit:cover`: снизу «после» (картинка или видео), сверху «до»; текст и кнопки — поверх, вне маски.
+- Верхнему: `--x:50%; --y:50%; --r:0px`, `mask-image` и `-webkit-mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), transparent 60%, #000 100%)`.
+- Координаты: `e.clientX - layer.getBoundingClientRect().left` (не pageX); пересчёт и на `scroll`.
+- `pointerenter` — круг сразу под курсор, `pointermove` — радиус к R, `pointerleave` — к 0. lerp 0.15 в rAF; цикл — от события до разницы < 0.5px. При reduce — без lerp, сразу в точку.
+- Телефон (`matchMedia('(hover: none)')`): обработчики курсора не вешать, круг ходит сам, вне экрана пауза (IntersectionObserver); при reduce — по тапу.
+- Safari: проверить на iPhone; если круг стоит — писать маску целиком из JS, без `var()`.
+- След: canvas с «до», кисть `destination-out`, каждый кадр «до» с `globalAlpha .06`; через 1.5 с покоя «до» целиком и стоп, иначе призрак.
+
+## 6. Ховеры и фон
+- Перекат: в кнопке `.in` с двумя span (у копии `aria-hidden="true"`), все `display:block`; у `.in` `overflow:hidden; height:1.2em; line-height:1.2` (не у кнопки с паддингами); на ховере оба span `translateY(-100%)`.
+- Ховеры — только в `@media (hover:hover)` (на телефоне залипают); перекат и на `:focus-visible`, `outline` видимый.
+- Свечение за курсором — div поверх (`radial-gradient`, `pointer-events:none; will-change:transform`), двигать `transform` в rAF, не градиентом фона.
+- Шейдерный фон, волна точек, liquid glass — готовые компоненты 21st.dev (кнопка Copy prompt): перекрасить под сайт и проверить FPS.
+- Плашки: `backdrop-filter` и `-webkit-backdrop-filter: blur(16px)` + тёмная подложка ~55% (размытие не гасит светлые пятна); текст ≥ 4.5:1 на самом светлом кадре.

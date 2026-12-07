@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дефект: сдвиг вёрстки после загрузки</title>
+<meta name="description" content="Фикстура для проверки qa-shots: Дефект: сдвиг вёрстки после загрузки.">
+<meta property="og:title" content="Дефект: сдвиг вёрстки после загрузки">
+<meta property="og:image" content="http://127.0.0.1:8641/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<script src="late-banner.js" defer></script>
+<style>
+.late-banner { height: 520px; padding: 24px; background: #fff6d6; }
+.tall { height: 640px; background: #eef3fd; border: 1px solid #c9d8f5; padding: 16px; }
+</style>
+</head>
+<body>
+<main id="main">
+<h1>Сдвиг вёрстки</h1>
+<p>Обычный абзац текста. Через мгновение после отрисовки скрипт вставит над ним высокий баннер, и всё уедет вниз.</p>
+<div class="tall">Высокий блок, который тоже сдвинется.</div>
+</main>
+</body>
+</html>

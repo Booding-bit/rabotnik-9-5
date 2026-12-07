@@ -1,0 +1,14 @@
+{
+  "name": "vidpovid-banku",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Статичний сайт: розбір запиту фінмоніторингу банку та конструктор пакета відповіді",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "build": "node build.mjs",
+    "ready": "node tools/ready.mjs",
+    "serve": "node tools/serve.mjs",
+    "e2e": "node --test \"e2e/*.test.js\""
+  }
+}

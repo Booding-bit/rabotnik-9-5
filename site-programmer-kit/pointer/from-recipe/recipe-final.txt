@@ -1,0 +1,15 @@
+## 1. Проявление под курсором
+- Два слоя `absolute; inset:0; width:100%; height:100%; object-fit:cover`: снизу «после» (картинка или видео), сверху «до»; текст — поверх.
+- «После» — `visibility:hidden` до `before.decode()`, иначе мелькнёт.
+- Верхнему: `--x:50%; --y:50%; --r:0px`, `mask-image` и `-webkit-mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), transparent 60%, #000 100%)`.
+- События — на секции (не на слое); координаты `e.clientX - layer.getBoundingClientRect().left`, пересчёт на `scroll` и `resize`.
+- `pointerenter` — круг сразу под курсор, `pointermove` — радиус к ~170px, `pointerleave` — к 0; lerp 0.15 в rAF, цикл от события до разницы < 0.5px. Reduce — без lerp.
+- Телефон (`(hover: none)`): без курсорных событий, круг ходит сам, вне экрана пауза (IntersectionObserver); при reduce — по тапу.
+- След: canvas ×DPR с «до» (cover, как нижний), кисть `destination-out`, каждый кадр «до» с `globalAlpha .06`; через 1.5 с покоя — «до» целиком и стоп (иначе призрак).
+
+## 6. Ховеры и фон
+- Перекат: в кнопке `.in` с двумя span, все `display:block`; у копии `aria-hidden="true"`, `user-select:none` (+`-webkit-`); у `.in` `overflow:hidden; height:1.2em; line-height:1.2`; на ховере оба `translateY(-100%)`.
+- Ховеры — в `@media (hover:hover)` (на тачах залипают); перекат и на `:focus-visible`, `outline` видимый.
+- Свечение за курсором — div (`radial-gradient`, `pointer-events:none; will-change:transform`), двигать `transform` в rAF, не градиент фона; у секции `overflow:hidden`; только `(hover:hover)`, при курсоре внутри.
+- Шейдерный фон, волна точек, liquid glass — готовые компоненты 21st.dev (Copy prompt; нужен вход в аккаунт — копирует человек): перекрасить, проверить FPS.
+- Плашки: `backdrop-filter` и `-webkit-backdrop-filter: blur(16px)`, фон `rgba(0,0,0,.55)` — белый текст ≥ 4.5:1 и на белом.

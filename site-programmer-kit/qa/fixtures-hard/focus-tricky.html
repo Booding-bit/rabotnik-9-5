@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Фокус: ловушки и скрытые дефекты</title>
+<meta name="description" content="Четыре правильных способа показать фокус, которые нельзя ругать, и два фокуса, которых на экране не видно.">
+<meta property="og:image" content="http://127.0.0.1:8642/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<style>
+.stack > * { margin: 0 0 20px; }
+/* ПРАВИЛЬНО 1: кольцо через outline-offset и цвет из прозрачного, с переходом */
+#ring-offset { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; outline: 2px solid transparent; outline-offset: 0; transition: outline-offset .2s, outline-color .2s; }
+#ring-offset:focus-visible { outline-color: #0b57d0; outline-offset: 4px; }
+/* ПРАВИЛЬНО 2: двойное кольцо через box-shadow */
+#ring-shadow { background: #fff; color: var(--accent); }
+#ring-shadow:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 6px #0b57d0; }
+/* ПРАВИЛЬНО 3: рамка на всей карточке через :focus-within, ссылка глубоко внутри */
+.card { border: 1px solid #c4c4c4; border-radius: 14px; padding: 40px 24px; }
+.card:focus-within { border-color: #0b57d0; box-shadow: 0 0 0 3px #0b57d0; }
+.card a { display: inline-flex; align-items: center; min-height: 44px; }
+.card a:focus-visible { outline: none; }
+/* ПРАВИЛЬНО 4: появляется подчёркивание */
+#underline-link { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+#underline-link:focus-visible { outline: none; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+/* ДЕФЕКТ 1: белое кольцо на белом фоне */
+#white-ring { background: #fff; color: var(--accent); }
+#white-ring:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+/* ДЕФЕКТ 2: кольцо целиком срезано overflow: hidden у плитки */
+.tile { overflow: hidden; border-radius: 16px; }
+.tile a { display: flex; align-items: center; justify-content: center; min-height: 64px; background: #0b57d0; color: #fff; text-decoration: none; font-weight: 600; }
+.tile a:focus-visible { outline: 3px solid #0b57d0; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main id="main" class="stack">
+<h1>Фокус бывает разным</h1>
+<p><a id="ring-offset" href="#one">Кольцо через outline-offset</a></p>
+<p><button type="button" id="ring-shadow">Кольцо тенью</button></p>
+<article class="card"><div class="card__body"><div class="card__foot"><p class="card__more"><a id="card-link" href="#card">Карточка подсвечивается целиком</a></p></div></div></article>
+<p><a id="underline-link" href="#under">Подчёркивание при фокусе</a></p>
+<p><button type="button" id="white-ring">Белое кольцо на белом</button></p>
+<div class="tile"><a id="tile-link" href="#tile">Плитка срезает кольцо</a></div>
+</main>
+</body>
+</html>

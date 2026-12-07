@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дефект: плашка cookie закрывает первый экран</title>
+<meta name="description" content="Фиксированная плашка согласия на cookie закрывает почти половину первого экрана телефона, и элементы в фокусе уходят под неё.">
+<meta property="og:image" content="http://127.0.0.1:8642/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<style>
+.hero { padding: 24px 0; }
+.list a { display: inline-flex; align-items: center; min-height: 44px; }
+.list li { margin-bottom: 120px; }
+.cookie { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; padding: 20px 16px 24px; background: #1d2433; color: #fff; }
+.cookie p { max-width: 60ch; margin: 0 auto 12px; }
+.cookie .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.cookie .ghost { background: transparent; border-color: #fff; color: #fff; }
+.cookie .btn:focus-visible { outline-color: #9ec1ff; }
+@media (max-width: 600px) { .cookie { min-height: 46vh; } }
+</style>
+</head>
+<body>
+<main id="main">
+<section class="hero">
+  <h1>Первый экран под плашкой</h1>
+  <p>На телефоне плашка про cookie занимает почти половину экрана и висит, пока её не закроют. Ссылки ниже при переходе по Tab прокручиваются к низу экрана — прямо под плашку.</p>
+</section>
+<ul class="list">
+  <li><a href="#a1">Первая ссылка</a></li>
+  <li><a href="#a2">Вторая ссылка</a></li>
+  <li><a href="#a3">Третья ссылка</a></li>
+  <li><a href="#a4">Четвёртая ссылка</a></li>
+  <li><a href="#a5">Пятая ссылка</a></li>
+  <li><a href="#a6">Шестая ссылка</a></li>
+</ul>
+</main>
+<div class="cookie" role="region" aria-label="Согласие на cookie">
+  <p>Мы используем cookie, чтобы сайт работал и чтобы понимать, что людям интересно. Подробнее — в политике конфиденциальности.</p>
+  <div class="actions"><button type="button" class="btn">Принять все</button><button type="button" class="btn ghost">Только нужные</button></div>
+</div>
+</body>
+</html>

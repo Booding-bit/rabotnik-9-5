@@ -1,0 +1,10 @@
+{
+  "name": "three-model-demo",
+  "private": true,
+  "type": "module",
+  "description": "Проверка рецепта 3D-модели на Three.js: генерация тестовой модели, сжатие, страница, тесты",
+  "dependencies": {
+    "ktx2-encoder": "^0.6.0",
+    "obj2gltf": "^3.2.0"
+  }
+}

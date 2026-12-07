@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дефект: absolute-плашка вырывается из overflow:hidden</title>
+<meta name="description" content="Карточка с overflow: hidden не спозиционирована, поэтому absolute-плашка внутри неё не обрезается и даёт горизонтальную прокрутку.">
+<meta property="og:image" content="http://127.0.0.1:8642/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<style>
+.wrap { position: relative; }                        /* содержащий блок для плашки */
+.card { overflow: hidden; border: 1px solid #c4c4c4; border-radius: 12px; padding: 16px; }  /* без position — плашку не обрежет */
+.badge { position: absolute; top: 8px; right: -90px; width: 150px; padding: 4px 8px; background: #ffd54f; font-weight: 600; }
+</style>
+</head>
+<body>
+<main id="main">
+<h1>Плашка вырывается из карточки</h1>
+<div class="wrap">
+  <div class="card">
+    <span class="badge">Хит продаж</span>
+    <h2>Тариф «Старт»</h2>
+    <p>Автор думал, что overflow: hidden у карточки обрежет плашку. Но у карточки нет position, и плашка позиционируется от внешней обёртки.</p>
+  </div>
+</div>
+</main>
+</body>
+</html>

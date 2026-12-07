@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дефект: body overflow-x clip прячет переполнение</title>
+<meta name="description" content="Только у body стоит overflow-x: clip. Прокрутки нет, но строка с условиями обрезана краем экрана. Ждём предупреждение, а не блокер.">
+<meta property="og:image" content="http://127.0.0.1:8642/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<style>
+body { overflow-x: clip; }
+.terms { width: 640px; padding: 12px; background: #fff6d6; }
+</style>
+</head>
+<body>
+<main id="main">
+<h1>Обрезанные условия</h1>
+<p>Обычный абзац. На телефоне строка ниже уходит за правый край, а body { overflow-x: clip } просто отрезает её.</p>
+<div class="terms">Условия акции: скидка действует до конца месяца при оплате картой, кроме товаров со значком.</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,9 @@
+## 5. Петля без шва
+- Вперёд + назад, крайние кадры не повторять (иначе на развороте и на стыке кадр стоит дважды): `ffmpeg -i in.mp4 -filter_complex "[0:v]split[a][b];[b]trim=start_frame=1,reverse,trim=start_frame=1,setpts=PTS-STARTPTS[r];[a][r]concat=n=2:v=1:a=0" -an -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -movflags +faststart loop.mp4`. Кадров станет 2N−2 (N — в исходнике).
+- reverse держит весь ролик в ОЗУ: 10 с 1080p ≈ 1,4 ГБ. 4K или дольше 10 с — сначала уменьшить и укоротить.
+- Петля без разворота, где последний кадр = первому: последний отрезать, `-vf trim=end_frame=N-1`.
+- Постер = первый кадр: `ffmpeg -i loop.mp4 -frames:v 1 -quality 80 poster.webp`. AV1: `ffmpeg -i loop.mp4 -c:v libsvtav1 -crf 35 -preset 6 loop.webm`.
+- `<video muted loop playsinline preload="none" poster="poster.webp">` без `autoplay` (с ним видео качается и при reduced motion); `<source>` AV1 с `type='video/webm; codecs="av01.0.08M.08"'` первым, MP4 последним.
+- JS: IntersectionObserver — видно и нет `prefers-reduced-motion: reduce` → `play()`, иначе `pause()`. Кнопка «Пауза/Смотреть» (движение дольше 5 с); `play()` отклонён с `NotAllowedError` → «Смотреть».
+- iOS: обязательно `muted` + `playsinline`; в энергосбережении автоплей может не сработать — постер должен выглядеть готовым кадром.
+ОБЩЕЕ: - Кадры и картинки — WebP или AVIF; ниже первого экрана — `loading="lazy"`, видео там — `preload="none"` и `play()` при появлении; у видео всегда `poster` = его первый кадр.

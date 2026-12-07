@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ловушка: анимации правильно выключены при reduce</title>
+<meta name="description" content="Бесконечные анимации, видео и canvas, которые останавливаются при prefers-reduced-motion: reduce разными способами. Находок про движение быть не должно.">
+<meta property="og:image" content="http://127.0.0.1:8642/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<style>
+.row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 16px 0; }
+/* 1. Анимация задана всегда, при reduce снята */
+.spin { width: 64px; height: 64px; border: 6px solid #dce7fb; border-top-color: #0b57d0; border-radius: 50%; animation: spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+@keyframes spin { to { transform: rotate(1turn); } }
+/* 2. Пульс на ::before, выключен общим сбросом (iteration-count: 1) */
+.pulse { position: relative; width: 64px; height: 64px; }
+.pulse::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #0b57d0; animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(.7); opacity: .5; } }
+/* 3. Волна, при reduce поставлена на паузу */
+.wave { width: 120px; height: 64px; background: linear-gradient(90deg, #dce7fb, #0b57d0, #dce7fb); background-size: 200% 100%; animation: wave 2s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .wave { animation-play-state: paused; } }
+@keyframes wave { to { background-position: -200% 0; } }
+/* Общий сброс из популярных шаблонов */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+canvas, video { display: block; width: 160px; height: 90px; background: #eee; }
+</style>
+</head>
+<body>
+<main id="main">
+<h1>Движение уважает настройку</h1>
+<div class="row" aria-hidden="true">
+  <div class="spin"></div>
+  <div class="pulse"></div>
+  <div class="wave"></div>
+  <div class="wapi" style="width:64px;height:64px;background:#0b57d0;border-radius:12px"></div>
+</div>
+<div class="row">
+  <canvas width="160" height="90" aria-label="Живой график"></canvas>
+  <video muted loop playsinline width="160" height="90" src="loop.webm" aria-label="Фоновое видео"></video>
+</div>
+<p>При «уменьшить движение» всё стоит: CSS снят, сброшен или на паузе, canvas рисует один кадр, видео не запускается, а анимация через Web Animations API не создаётся.</p>
+</main>
+<script>
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var box = document.querySelector('.wapi');
+  if (!reduce) box.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(1turn)' }], { duration: 1500, iterations: Infinity });
+  var c = document.querySelector('canvas'), g = c.getContext('2d'), t = 0;
+  function draw() {
+    g.clearRect(0, 0, 160, 90); g.fillStyle = '#0b57d0';
+    for (var x = 0; x < 160; x += 4) g.fillRect(x, 45 + Math.sin((x + t) / 12) * 30, 3, 3);
+    t += 3;
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  draw();
+  var v = document.querySelector('video');
+  if (!reduce) v.play().catch(function () {});
+})();
+</script>
+</body>
+</html>

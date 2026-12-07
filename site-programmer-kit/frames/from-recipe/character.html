@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Персонаж за курсором</title>
+<style>
+  :root { --bg: #e8e4da; --fg: #1d1d1f; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font: 18px/1.5 system-ui, sans-serif; }
+  .hero { min-height: 100vh; display: grid; place-items: center; }
+  #head { width: 300px; height: 300px; display: block; }
+  .spacer { height: 150vh; padding: 8vw; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<section class="hero"><canvas id="head" width="600" height="600"></canvas></section>
+<div class="spacer"><p>Текст ниже персонажа.</p></div>
+<script type="module">
+// Follows the final recipe text (section 3). Instrumentation: canvas.dataset.frame / draws / target.
+// Clip: 360° turn, 72 frames; looked at the frames: 18 = looking left, 36 = front, 54 = looking right.
+const params = new URLSearchParams(location.search);
+const N = 72;
+const [START, FRONT, END] = (params.get('range') || '18,36,54').split(',').map(Number);
+const dir = params.get('dir') || 'head';
+const url = i => `${dir}/${String(((i % N) + N) % N).padStart(4, '0')}.webp`; // numbers wrap around the turn
+const canvas = document.getElementById('head');
+const ctx = canvas.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const touch = matchMedia('(hover: none)').matches;
+
+const imgs = {};
+let drawn = -1;
+function draw(i) {
+  const img = imgs[i];
+  if (!img || !img.complete || !img.naturalWidth) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  drawn = i;
+  canvas.dataset.frame = i;
+  canvas.dataset.draws = (+canvas.dataset.draws || 0) + 1;
+}
+// the range is loaded once into Image objects
+const list = reduce ? [FRONT] : Array.from({ length: END - START + 1 }, (_, k) => START + k);
+for (const i of list) {
+  const img = new Image();
+  img.onload = () => { if (i === Math.round(cur)) draw(i); };
+  img.src = url(i);
+  imgs[i] = img;
+}
+
+let cur = FRONT, target = FRONT, raf = 0;
+function tick() {
+  raf = 0;
+  cur += (target - cur) * 0.15;
+  if (Math.abs(target - cur) < 0.05) cur = target;
+  const i = Math.round(cur);
+  if (i !== drawn) draw(i);
+  if (cur !== target) raf = requestAnimationFrame(tick);
+}
+
+if (reduce) {
+  // static FRONT frame (drawn by onload)
+} else if (touch) {
+  // phone: ping-pong START <-> END, ~8 s, paused offscreen
+  let visible = true, loopRaf = 0;
+  const loop = now => {
+    loopRaf = 0;
+    if (!visible) return;
+    const t = (now / 8000) % 1, tri = 1 - Math.abs(2 * t - 1);
+    cur = START + (END - START) * tri;
+    const i = Math.round(cur);
+    if (i !== drawn) draw(i);
+    loopRaf = requestAnimationFrame(loop);
+  };
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (visible && !loopRaf) loopRaf = requestAnimationFrame(loop);
+  }).observe(canvas);
+} else {
+  addEventListener('mousemove', e => {
+    const r = canvas.getBoundingClientRect();
+    const cx = r.left + r.width / 2, x = e.clientX;
+    target = x < cx ? START + (FRONT - START) * (x / cx)
+                    : FRONT + (END - FRONT) * ((x - cx) / (innerWidth - cx));
+    target = Math.min(END, Math.max(START, target)); // clamp: while dragging, X can be outside the window
+    canvas.dataset.target = target.toFixed(2);
+    if (!raf) raf = requestAnimationFrame(tick);
+  });
+}
+</script>
+</body>
+</html>

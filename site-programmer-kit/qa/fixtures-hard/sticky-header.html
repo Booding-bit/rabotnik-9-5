@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ловушка: липкая шапка и нижняя панель с отступами</title>
+<meta name="description" content="Липкая шапка сверху и фиксированная панель снизу, но scroll-padding сверху и снизу не даёт им закрыть элемент в фокусе.">
+<meta property="og:image" content="http://127.0.0.1:8642/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<style>
+html { scroll-padding-top: 80px; scroll-padding-bottom: 88px; }
+body { padding-bottom: 72px; }
+.site-header { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid #e3e3e3; }
+.row { max-width: 960px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.logo { display: inline-flex; align-items: center; min-height: 56px; font-weight: 700; color: var(--fg); text-decoration: none; }
+.callbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; justify-content: center; gap: 12px; padding: 8px; background: #fff; border-top: 1px solid #e3e3e3; }
+.list a { display: inline-flex; align-items: center; min-height: 44px; }
+.list li { margin-bottom: 140px; }
+</style>
+</head>
+<body>
+<header class="site-header"><div class="row"><a class="logo" href="#top">Студия</a><a class="btn" href="#form">Заявка</a></div></header>
+<main id="main">
+<h1>Длинная страница со ссылками</h1>
+<p>Шапка липкая сверху, панель «Позвонить» прибита к низу экрана. При переходе по Tab браузер прокручивает страницу с учётом scroll-padding, и элемент в фокусе не прячется под ними.</p>
+<ul class="list">
+  <li><a href="#p1">Пункт первый</a></li>
+  <li><a href="#p2">Пункт второй</a></li>
+  <li><a href="#p3">Пункт третий</a></li>
+  <li><a href="#p4">Пункт четвёртый</a></li>
+  <li><a href="#p5">Пункт пятый</a></li>
+  <li><a href="#p6">Пункт шестой</a></li>
+  <li><a href="#p7">Пункт седьмой</a></li>
+  <li><a href="#p8">Пункт восьмой</a></li>
+</ul>
+</main>
+<div class="callbar"><a class="btn" href="tel:+0000000000">Позвонить</a><a class="btn" href="#form">Написать</a></div>
+</body>
+</html>
